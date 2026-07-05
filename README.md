@@ -2,7 +2,7 @@
 
 A bilingual (EN/ES) history learning game for kids — play it here:
 
-**https://pipeguti16.github.io/history-quest/**
+**https://felipexgutierrez.github.io/history-quest/**
 
 Six quests — History of Chile, The World Wars, The Catholic Church, The Roman
 Empire, History of Spain and History of Fiji — with 18 lessons and ~190
