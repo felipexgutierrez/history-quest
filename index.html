@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History Quest — Misión Historia</title>
+<meta name="description" content="Juego bilingüe de historia para niños: Chile, las Guerras Mundiales, la Iglesia, Roma, España y Fiyi. A bilingual history learning game for kids.">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#f6eeda">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="History Quest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<script>
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    addEventListener('load', function () { navigator.serviceWorker.register('./sw.js'); });
+  }
+</script>
+<script src="./otto.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <script src="lessons.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body { font-family: 'Nunito', sans-serif; }
+    button { font-family: inherit; cursor: pointer; }
+    button:active { transform: scale(0.97); }
+    @keyframes hq-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes hq-pop { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes hq-rise { 0% { transform: translateY(14px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    @keyframes hq-fall { 0% { transform: translateY(-40px) rotate(0deg); opacity: 1; } 100% { transform: translateY(560px) rotate(540deg); opacity: 0; } }
+    @keyframes hq-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  </style>
+</helmet>
+
+<div style="min-height: 100vh; background: {{ bgPage }}; transition: background 0.6s ease; display: flex; flex-direction: column; align-items: center;">
+
+  <!-- ===== HEADER ===== -->
+  <div style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 14px 16px 6px; display: flex; align-items: center; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 8px; margin-right: auto;">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="17" y="2" width="6" height="8" rx="2" fill="#a33434"></rect>
+        <circle cx="20" cy="19" r="12" fill="#8d939c"></circle>
+        <rect x="9" y="16" width="22" height="5" rx="2.5" fill="#5c626b"></rect>
+        <rect x="13" y="17.2" width="4" height="2.6" rx="1.3" fill="#2e3238"></rect>
+        <rect x="23" y="17.2" width="4" height="2.6" rx="1.3" fill="#2e3238"></rect>
+        <rect x="14" y="30" width="12" height="9" rx="3" fill="#a33434"></rect>
+        <rect x="18.6" y="31" width="2.8" height="7" fill="#f4ede0"></rect>
+        <rect x="16" y="33" width="8" height="2.8" fill="#f4ede0"></rect>
+      </svg>
+      <div style="font-family: 'Cinzel', serif; font-weight: 900; font-size: 17px; color: #4a3826; letter-spacing: 0.5px;">{{ appTitle }}</div>
+    </div>
+    <div title="XP" style="display: flex; align-items: center; gap: 4px; background: #fff8ea; border: 2px solid #e3cfa5; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; color: #b07c1e;">
+      <svg width="13" height="13" viewBox="0 0 20 20"><polygon points="10,1 12.6,7 19,7.6 14.2,11.9 15.7,18.4 10,15 4.3,18.4 5.8,11.9 1,7.6 7.4,7" fill="#e8a820"></polygon></svg>
+      {{ xp }}
+    </div>
+    <div title="Streak" style="display: flex; align-items: center; gap: 4px; background: #fff8ea; border: 2px solid #e3cfa5; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; color: #c05621;">
+      <svg width="12" height="14" viewBox="0 0 16 20"><path d="M8 0 C9 5 13 6 13 12 A5 5 0 0 1 3 12 C3 9 5 7.5 5.5 5 C6.5 7 8 7.5 8 0 Z" fill="#e07030"></path></svg>
+      {{ streak }}
+    </div>
+    <button onClick="{{ toggleSound }}" title="Sound effects" style="background: #fff8ea; border: 2px solid #e3cfa5; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; color: #7a6a4d;">{{ soundLabel }}</button>
+    <button onClick="{{ toggleMusic }}" title="Chant music" style="background: {{ musicBtnBg }}; border: 2px solid #e3cfa5; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; color: {{ musicBtnColor }};">{{ musicLabel }}</button>
+    <button onClick="{{ toggleLang }}" style="background: #4a3826; border: 2px solid #4a3826; border-radius: 999px; padding: 4px 12px; font-weight: 900; font-size: 13px; color: #f4ede0;">{{ langLabel }}</button>
+  </div>
+
+  <!-- ===== HOME ===== -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 10px 16px 40px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; align-items: flex-end; gap: 14px; padding: 8px 4px;">
+        <div style="animation: hq-bob 3s ease-in-out infinite;">
+          <svg width="92" height="108" viewBox="0 0 80 96" aria-hidden="true">
+            <rect x="35" y="2" width="10" height="14" rx="3" fill="#a33434"></rect>
+            <circle cx="40" cy="34" r="22" fill="#8d939c"></circle>
+            <circle cx="40" cy="34" r="22" fill="none" stroke="#6b7078" stroke-width="2"></circle>
+            <rect x="19" y="29" width="42" height="8" rx="4" fill="#5c626b"></rect>
+            <rect x="26" y="31" width="8" height="4" rx="2" fill="#2e3238"></rect>
+            <rect x="46" y="31" width="8" height="4" rx="2" fill="#2e3238"></rect>
+            <rect x="24" y="60" width="32" height="34" rx="9" fill="#a33434"></rect>
+            <rect x="24" y="60" width="32" height="34" rx="9" fill="none" stroke="#7c2626" stroke-width="2"></rect>
+            <rect x="36.5" y="63" width="7" height="27" fill="#f4ede0"></rect>
+            <rect x="28" y="71" width="24" height="7" fill="#f4ede0"></rect>
+          </svg>
+        </div>
+        <div style="flex: 1; background: #fffdf6; border: 2px solid #e3cfa5; border-radius: 16px; border-bottom-left-radius: 4px; padding: 12px 16px; font-size: 15px; font-weight: 700; color: #5a4832; animation: hq-pop 0.4s ease;">
+          {{ mascotGreeting }}
+        </div>
+      </div>
+
+      <sc-for list="{{ sectionCards }}" as="sec" hint-placeholder-count="3">
+        <button onClick="{{ sec.onOpen }}" style="{{ sec.cardStyle }}">
+          <div style="width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,0.75); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <sc-if value="{{ sec.isStar }}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 20 20"><polygon points="10,1 12.6,7 19,7.6 14.2,11.9 15.7,18.4 10,15 4.3,18.4 5.8,11.9 1,7.6 7.4,7" fill="{{ sec.accent }}"></polygon></svg></sc-if>
+            <sc-if value="{{ sec.isGlobe }}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="{{ sec.accent }}" stroke-width="1.8"></circle><ellipse cx="10" cy="10" rx="3.6" ry="8" fill="none" stroke="{{ sec.accent }}" stroke-width="1.5"></ellipse><line x1="2" y1="10" x2="18" y2="10" stroke="{{ sec.accent }}" stroke-width="1.5"></line></svg></sc-if>
+            <sc-if value="{{ sec.isCross }}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 20 20"><rect x="8.4" y="2" width="3.2" height="16" rx="1" fill="{{ sec.accent }}"></rect><rect x="3.5" y="6.4" width="13" height="3.2" rx="1" fill="{{ sec.accent }}"></rect></svg></sc-if>
+            <sc-if value="{{ sec.isColumn }}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 20 20"><rect x="3" y="2" width="14" height="2.6" rx="1" fill="{{ sec.accent }}"></rect><rect x="4.5" y="5.4" width="2.6" height="9" rx="1" fill="{{ sec.accent }}"></rect><rect x="8.7" y="5.4" width="2.6" height="9" rx="1" fill="{{ sec.accent }}"></rect><rect x="12.9" y="5.4" width="2.6" height="9" rx="1" fill="{{ sec.accent }}"></rect><rect x="3" y="15.4" width="14" height="2.6" rx="1" fill="{{ sec.accent }}"></rect></svg></sc-if>
+            <sc-if value="{{ sec.isCastle }}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 20 20"><path d="M3 18 V7 h2.6 V4.6 h2.2 V7 h4.4 V4.6 h2.2 V7 H17 v11 Z" fill="{{ sec.accent }}"></path><rect x="8.6" y="12.2" width="2.8" height="5.8" rx="1.2" fill="#ffffff" opacity="0.85"></rect></svg></sc-if>
+            <sc-if value="{{ sec.isWave }}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 20 20"><path d="M10 2 v9 h6 Z" fill="{{ sec.accent }}"></path><rect x="9.4" y="2" width="1.2" height="10.4" fill="{{ sec.accent }}"></rect><path d="M3.5 13 h13 l-2.2 3.2 h-8.6 Z" fill="{{ sec.accent }}"></path><path d="M2 18.6 q2 -1.6 4 0 q2 1.6 4 0 q2 -1.6 4 0 q1.4 1.1 3.4 0.2" fill="none" stroke="{{ sec.accent }}" stroke-width="1.2" stroke-linecap="round"></path></svg></sc-if>
+          </div>
+          <div style="flex: 1; text-align: left; min-width: 0;">
+            <div style="font-family: 'Cinzel', serif; font-weight: 700; font-size: 17px; color: #3d2f1e;">{{ sec.name }}</div>
+            <div style="font-size: 13px; font-weight: 700; color: #7a6a4d; margin-top: 2px;">{{ sec.tag }}</div>
+            <div style="margin-top: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.7); overflow: hidden;">
+              <div style="{{ sec.barStyle }}"></div>
+            </div>
+          </div>
+          <div style="font-weight: 900; font-size: 13px; color: #6b5a40; flex-shrink: 0;">{{ sec.progressText }}</div>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <!-- ===== LEVEL MAP ===== -->
+  <sc-if value="{{ isMap }}" hint-placeholder-val="{{ false }}">
+    <div style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 6px 16px 40px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <button onClick="{{ goHome }}" style="background: #fffdf6; border: 2px solid #e3cfa5; border-radius: 12px; padding: 7px 13px; font-weight: 900; font-size: 14px; color: #6b5a40;">&#8592; {{ uiBack }}</button>
+        <div style="font-family: 'Cinzel', serif; font-weight: 900; font-size: 19px; color: #3d2f1e;">{{ mapTitle }}</div>
+      </div>
+      <div style="{{ mapPanelStyle }}">
+        <sc-for list="{{ mapNodes }}" as="node" hint-placeholder-count="3">
+          <div style="{{ node.rowStyle }}">
+            <button onClick="{{ node.onOpen }}" style="{{ node.circleStyle }}">
+              <sc-if value="{{ node.done }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 20 20"><path d="M4 10.5 L8.5 15 L16 5.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path></svg></sc-if>
+              <sc-if value="{{ node.locked }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8" rx="2" fill="#9c9184"></rect><path d="M7 9 V6.5 A3 3 0 0 1 13 6.5 V9" fill="none" stroke="#9c9184" stroke-width="2.4"></path></svg></sc-if>
+              <sc-if value="{{ node.showNum }}" hint-placeholder-val="{{ true }}"><span style="font-family: 'Cinzel', serif; font-weight: 900; font-size: 22px; color: #fff;">{{ node.num }}</span></sc-if>
+            </button>
+            <div>
+              <div style="font-weight: 900; font-size: 16px; color: #3d2f1e;">{{ node.name }}</div>
+              <div style="font-size: 13px; font-weight: 700; color: #7a6a4d;">{{ node.range }}</div>
+              <div style="font-size: 12px; font-weight: 800; color: {{ node.statusColor }}; margin-top: 2px;">{{ node.statusText }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ sectionDone }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ replaySection }}" style="{{ replayButtonStyle }}">{{ uiReplay }}</button>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- ===== LESSON ===== -->
+  <sc-if value="{{ isLesson }}" hint-placeholder-val="{{ false }}">
+    <div style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 6px 16px 150px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button onClick="{{ quitLesson }}" title="Quit" style="background: none; border: none; font-size: 22px; font-weight: 900; color: #a4936f; padding: 4px;">&#10005;</button>
+        <div style="flex: 1; height: 14px; border-radius: 999px; background: #e7d9ba; overflow: hidden;">
+          <div style="{{ progStyle }}"></div>
+        </div>
+        <div style="font-weight: 900; font-size: 13px; color: #7a6a4d;">{{ qCounter }}</div>
+      </div>
+
+      <div style="background: #fffdf6; border: 2px solid #e3cfa5; border-radius: 18px; padding: 18px; animation: hq-pop 0.3s ease;">
+        <div style="font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: {{ accent }}; margin-bottom: 8px;">{{ qTypeLabel }}</div>
+        <div style="font-size: 18px; font-weight: 800; color: #3d2f1e; line-height: 1.45; text-wrap: pretty;">{{ qText }}</div>
+      </div>
+
+      <!-- multiple choice / fill blank -->
+      <sc-if value="{{ qIsChoice }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <sc-for list="{{ qOpts }}" as="o" hint-placeholder-count="4">
+            <button onClick="{{ o.onPick }}" style="{{ o.style }}">{{ o.label }}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- true / false -->
+      <sc-if value="{{ qIsTf }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 12px;">
+          <button onClick="{{ tfTrue.onPick }}" style="{{ tfTrue.style }}">{{ uiTrue }}</button>
+          <button onClick="{{ tfFalse.onPick }}" style="{{ tfFalse.style }}">{{ uiFalse }}</button>
+        </div>
+      </sc-if>
+
+      <!-- order events -->
+      <sc-if value="{{ qIsOrder }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <sc-for list="{{ orderSlots }}" as="s" hint-placeholder-count="4">
+            <div style="{{ s.style }}">
+              <span style="font-family: 'Cinzel', serif; font-weight: 900; font-size: 15px; opacity: 0.55; width: 20px;">{{ s.num }}</span>
+              <span style="font-weight: 800; font-size: 15px;">{{ s.label }}</span>
+              <span style="margin-left: auto; font-weight: 900; font-size: 13px; opacity: 0.65;">{{ s.year }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+          <sc-for list="{{ orderPool }}" as="c" hint-placeholder-count="4">
+            <button onClick="{{ c.onPick }}" style="{{ c.style }}">{{ c.label }}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ orderCanUndo }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ orderUndo }}" style="align-self: center; background: none; border: 2px solid #d9c69c; border-radius: 999px; padding: 6px 18px; font-weight: 900; font-size: 13px; color: #7a6a4d;">{{ uiUndo }}</button>
+        </sc-if>
+      </sc-if>
+
+      <!-- match dates -->
+      <sc-if value="{{ qIsMatch }}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: stretch;">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <sc-for list="{{ matchDates }}" as="m" hint-placeholder-count="4">
+              <button onClick="{{ m.onPick }}" style="{{ m.style }}">{{ m.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <sc-for list="{{ matchEvents }}" as="m" hint-placeholder-count="4">
+              <button onClick="{{ m.onPick }}" style="{{ m.style }}">{{ m.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- feedback sheet -->
+      <sc-if value="{{ showFeedback }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ feedbackStyle }}">
+          <div style="max-width: 528px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 17px;">
+              <span>{{ feedbackTitle }}</span>
+              <span style="margin-left: auto; font-weight: 900; font-size: 14px;">{{ feedbackXp }}</span>
+            </div>
+            <div style="font-size: 14.5px; font-weight: 700; line-height: 1.5; text-wrap: pretty;">{{ feedbackFact }}</div>
+            <button onClick="{{ continueQ }}" style="{{ continueStyle }}">{{ uiContinue }}</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- ===== LESSON COMPLETE ===== -->
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <div style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 6px 16px 40px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden;">
+      <div style="position: absolute; inset: 0; pointer-events: none;">
+        <sc-for list="{{ confetti }}" as="cf" hint-placeholder-count="0">
+          <div style="{{ cf.style }}"></div>
+        </sc-for>
+      </div>
+      <div style="text-align: center; padding-top: 12px; animation: hq-rise 0.5s ease;">
+        <svg width="110" height="128" viewBox="0 0 80 96" aria-hidden="true" style="animation: hq-bob 3s ease-in-out infinite;">
+          <rect x="35" y="2" width="10" height="14" rx="3" fill="#a33434"></rect>
+          <circle cx="40" cy="34" r="22" fill="#8d939c"></circle>
+          <circle cx="40" cy="34" r="22" fill="none" stroke="#6b7078" stroke-width="2"></circle>
+          <rect x="19" y="29" width="42" height="8" rx="4" fill="#5c626b"></rect>
+          <rect x="26" y="31" width="8" height="4" rx="2" fill="#2e3238"></rect>
+          <rect x="46" y="31" width="8" height="4" rx="2" fill="#2e3238"></rect>
+          <rect x="24" y="60" width="32" height="34" rx="9" fill="#a33434"></rect>
+          <rect x="24" y="60" width="32" height="34" rx="9" fill="none" stroke="#7c2626" stroke-width="2"></rect>
+          <rect x="36.5" y="63" width="7" height="27" fill="#f4ede0"></rect>
+          <rect x="28" y="71" width="24" height="7" fill="#f4ede0"></rect>
+        </svg>
+        <div style="font-family: 'Cinzel', serif; font-weight: 900; font-size: 26px; color: #3d2f1e; margin-top: 6px;">{{ doneTitle }}</div>
+        <div style="font-weight: 800; font-size: 15px; color: #7a6a4d; margin-top: 4px;">{{ doneSub }}</div>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <div style="background: #fffdf6; border: 2px solid #e3cfa5; border-radius: 14px; padding: 12px 20px; text-align: center;">
+          <div style="font-weight: 900; font-size: 22px; color: #b07c1e;">+{{ xpEarned }}</div>
+          <div style="font-weight: 800; font-size: 12px; color: #7a6a4d; text-transform: uppercase; letter-spacing: 1px;">XP</div>
+        </div>
+        <div style="background: #fffdf6; border: 2px solid #e3cfa5; border-radius: 14px; padding: 12px 20px; text-align: center;">
+          <div style="font-weight: 900; font-size: 22px; color: {{ accent }};">{{ doneScore }}</div>
+          <div style="font-weight: 800; font-size: 12px; color: #7a6a4d; text-transform: uppercase; letter-spacing: 1px;">{{ uiCorrect }}</div>
+        </div>
+        <div style="background: #fffdf6; border: 2px solid #e3cfa5; border-radius: 14px; padding: 12px 20px; text-align: center;">
+          <div style="font-weight: 900; font-size: 22px; color: #c05621;">{{ streak }}</div>
+          <div style="font-weight: 800; font-size: 12px; color: #7a6a4d; text-transform: uppercase; letter-spacing: 1px;">{{ uiStreakLabel }}</div>
+        </div>
+      </div>
+      <button onClick="{{ backToMap }}" style="{{ bigButtonStyle }}">{{ uiBackToMap }}</button>
+
+      <!-- Ask the knight -->
+      <div style="background: #fffdf6; border: 2px solid #e3cfa5; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-family: 'Cinzel', serif; font-weight: 700; font-size: 16px; color: #3d2f1e;">{{ askTitle }}</div>
+        <div style="font-size: 13.5px; font-weight: 700; color: #7a6a4d;">{{ askHint }}</div>
+        <sc-for list="{{ chatMsgs }}" as="msg" hint-placeholder-count="0">
+          <div style="{{ msg.style }}">{{ msg.text }}</div>
+        </sc-for>
+        <sc-if value="{{ chatBusy }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self: flex-start; background: #f2e8d2; border-radius: 14px; border-bottom-left-radius: 4px; padding: 10px 14px; font-weight: 800; font-size: 14px; color: #7a6a4d;">{{ uiThinking }}</div>
+        </sc-if>
+        <div style="display: flex; gap: 8px;">
+          <input value="{{ chatInput }}" onChange="{{ onChatInput }}" onKeyDown="{{ onChatKey }}" placeholder="{{ askPlaceholder }}" style="flex: 1; min-width: 0; border: 2px solid #d9c69c; border-radius: 12px; padding: 10px 12px; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700; color: #3d2f1e; background: #fff; outline: none;" />
+          <button onClick="{{ sendChat }}" style="background: {{ accent }}; border: none; border-radius: 12px; padding: 10px 18px; font-weight: 900; font-size: 15px; color: #fff;">{{ uiSend }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultLanguage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;en&quot;,&quot;es&quot;],&quot;default&quot;:&quot;es&quot;,&quot;tsType&quot;:&quot;'en' | 'es'&quot;,&quot;section&quot;:&quot;Game&quot;},&quot;xpPerQuestion&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:10,&quot;min&quot;:5,&quot;max&quot;:50,&quot;section&quot;:&quot;Game&quot;},&quot;mascotName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Sir Otto&quot;,&quot;section&quot;:&quot;Mascot&quot;}}">
+class Component extends DCLogic {
+  state = {
+    lang: null, screen: 'home', secIdx: 0, lesIdx: 0,
+    qIdx: 0, phase: 'answer', selected: -1, tfSel: null,
+    orderPicked: [], orderShuffle: [], matchShuffle: [], matchSelD: -1, matchSelE: -1, matchDone: {}, matchWrong: 0, matchFlash: -1, matchFlashD: -1,
+    lastCorrect: false, correctCount: 0, xpEarned: 0,
+    xp: 0, streak: 0, lastDay: '', completed: {}, soundOn: true, musicOn: false,
+    chatMsgs: [], chatInput: '', chatBusy: false, confettiSeed: []
+  };
+
+  componentDidMount() {
+    try {
+      const s = JSON.parse(localStorage.getItem('hq_save') || '{}');
+      this.setState({
+        xp: s.xp || 0, streak: s.streak || 0, lastDay: s.lastDay || '',
+        completed: s.completed || {}, soundOn: s.soundOn !== false, musicOn: s.musicOn === true,
+        lang: s.lang || (this.props.defaultLanguage ?? 'en')
+      });
+    } catch (e) { this.setState({ lang: this.props.defaultLanguage ?? 'en' }); }
+    // browsers block audio until a user gesture — resume/start chant on the first tap
+    this._gesture = () => { if (this.state.musicOn) this.startChant(); };
+    document.addEventListener('pointerdown', this._gesture);
+  }
+  componentWillUnmount() { this.stopChant(); if (this._gesture) document.removeEventListener('pointerdown', this._gesture); }
+
+  save(extra) {
+    const st = Object.assign({}, this.state, extra || {});
+    try {
+      localStorage.setItem('hq_save', JSON.stringify({
+        xp: st.xp, streak: st.streak, lastDay: st.lastDay,
+        completed: st.completed, soundOn: st.soundOn, musicOn: st.musicOn, lang: st.lang
+      }));
+    } catch (e) {}
+  }
+
+  // ---------- audio ----------
+  ctx() {
+    if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ac.state === 'suspended') this.ac.resume();
+    return this.ac;
+  }
+  tone(freq, dur, delay, type, vol) {
+    if (!this.state.soundOn) return;
+    try {
+      const ac = this.ctx();
+      if (ac.state !== 'running') return; // never queue beeps while suspended — they burst out later
+      const t = ac.currentTime + (delay || 0);
+      const o = ac.createOscillator(); const g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.18, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) {}
+  }
+
+  // ---------- gregorian chant (procedural, dorian mode, two voices in organum) ----------
+  chantVoice(freq, t, dur, gainNode, vol) {
+    const ac = this.ac;
+    const o = ac.createOscillator(); const g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 1.003; // slight detune = choir shimmer
+    const a = Math.min(0.5, dur * 0.3), r = Math.min(0.9, dur * 0.4);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + a);
+    g.gain.setValueAtTime(vol, t + dur - r);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); o2.connect(g); g.connect(gainNode);
+    o.start(t); o.stop(t + dur + 0.1); o2.start(t); o2.stop(t + dur + 0.1);
+  }
+  schedulePhrase(startAt) {
+    const ac = this.ac;
+    // D dorian phrase — degrees relative to D3
+    const D = 146.83, E = 164.81, F = 174.61, G = 196.0, A = 220.0, C = 261.63;
+    const phrase = [
+      [D, 2.2], [F, 1.6], [G, 1.6], [A, 3.0], [G, 1.4], [A, 1.4], [C, 2.6], [A, 2.0],
+      [G, 1.6], [F, 1.6], [E, 2.2], [D, 3.4], [F, 1.8], [E, 1.8], [D, 4.0]
+    ];
+    let t = startAt;
+    for (const [f, d] of phrase) {
+      this.chantVoice(f, t, d, this.chantGain, 0.05);            // main voice
+      this.chantVoice(f * 1.5, t, d, this.chantGain, 0.022);     // organum: parallel fifth above
+      t += d * 0.92; // slight overlap, legato
+    }
+    return t - startAt;
+  }
+  startChant() {
+    try {
+      const ac = this.ctx();
+      if (this.chantTimer) return;
+      if (!this.chantGain) {
+        this.chantGain = ac.createGain(); this.chantGain.gain.value = 1;
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+        this.chantGain.connect(lp); lp.connect(ac.destination);
+      }
+      const loop = () => {
+        if (!this.state.musicOn) { this.chantTimer = null; return; }
+        if (this.ac.state !== 'running') { this.chantTimer = setTimeout(loop, 1000); return; }
+        const len = this.schedulePhrase(this.ac.currentTime + 0.1);
+        this.chantTimer = setTimeout(loop, (len + 1.5) * 1000);
+      };
+      loop();
+    } catch (e) {}
+  }
+  stopChant() { if (this.chantTimer) { clearTimeout(this.chantTimer); this.chantTimer = null; } }
+  sTap() { this.tone(520, 0.08, 0, 'triangle', 0.1); }
+  sGood() { this.tone(660, 0.12); this.tone(880, 0.2, 0.1); }
+  sBad() { this.tone(220, 0.25, 0, 'square', 0.08); this.tone(180, 0.3, 0.12, 'square', 0.08); }
+  sWin() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, i * 0.13)); }
+
+  // ---------- helpers ----------
+  data() { return (window.HQ_DATA && window.HQ_DATA.sections) || []; }
+  T(o) { const l = this.state.lang || 'en'; return o ? (o[l] || o.en || '') : ''; }
+  shuffle(n) {
+    const a = []; for (let i = 0; i < n; i++) a.push(i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  today() { return new Date().toISOString().slice(0, 10); }
+
+  UI = {
+    back: { en: 'Back', es: 'Volver' }, true_: { en: 'TRUE', es: 'VERDADERO' }, false_: { en: 'FALSE', es: 'FALSO' },
+    continue_: { en: 'CONTINUE', es: 'CONTINUAR' }, undo: { en: 'Undo', es: 'Deshacer' },
+    correct: { en: 'Correct!', es: '¡Correcto!' }, notQuite: { en: 'Not quite…', es: 'Casi…' },
+    lesson: { en: 'Lesson', es: 'Lección' }, done: { en: 'Completed', es: 'Completada' },
+    locked: { en: 'Locked — finish the one before', es: 'Bloqueada — termina la anterior' },
+    start: { en: 'Ready to play!', es: '¡Lista para jugar!' },
+    doneTitle: { en: 'Quest complete!', es: '¡Misión cumplida!' },
+    doneSub: { en: 'You are one step closer to history master.', es: 'Estás un paso más cerca de ser un genio de la historia.' },
+    backToMap: { en: 'BACK TO THE MAP', es: 'VOLVER AL MAPA' },
+    askTitle: { en: 'Ask Sir Otto', es: 'Pregúntale a Sir Otto' },
+    askHint: { en: 'Curious about something from this lesson? Ask me anything and I’ll explain!', es: '¿Te quedó una duda de esta lección? ¡Pregúntame lo que quieras y te lo explico!' },
+    askPh: { en: 'Type your question…', es: 'Escribe tu pregunta…' },
+    send: { en: 'Ask', es: 'Preguntar' }, thinking: { en: 'Sir Otto is thinking…', es: 'Sir Otto está pensando…' },
+    correctLbl: { en: 'Correct', es: 'Correctas' }, streakLbl: { en: 'Day streak', es: 'Días seguidos' },
+    greeting: { en: 'Greetings, young explorer! I’m Sir Otto. Pick a quest and let’s travel through time!', es: '¡Saludos, joven explorador! Soy Sir Otto. ¡Elige una misión y viajemos en el tiempo!' },
+    types: { mc: { en: 'Choose one', es: 'Elige una' }, tf: { en: 'True or false?', es: '¿Verdadero o falso?' }, fill: { en: 'Fill the blank', es: 'Completa la frase' }, order: { en: 'Tap in order', es: 'Toca en orden' }, match: { en: 'Match the pairs', es: 'Une las parejas' } },
+    orderWas: { en: 'The right order was: ', es: 'El orden correcto era: ' },
+    chatErr: { en: 'My scroll got lost! Please try asking again.', es: '¡Se me perdió el pergamino! Intenta preguntar de nuevo.' },
+    replay: { en: 'PLAY THIS QUEST AGAIN', es: 'JUGAR ESTA MISIÓN DE NUEVO' }
+  };
+
+  // ---------- navigation ----------
+  openSection(i) { this.sTap(); this.setState({ screen: 'map', secIdx: i }); }
+  startLesson(li) {
+    const sec = this.data()[this.state.secIdx]; const les = sec.lessons[li];
+    this.sTap();
+    this.setState({
+      screen: 'lesson', lesIdx: li, qIdx: 0, phase: 'answer', selected: -1, tfSel: null,
+      correctCount: 0, xpEarned: 0, orderPicked: [], matchSelD: -1, matchSelE: -1, matchDone: {}, matchWrong: 0, matchFlash: -1, matchFlashD: -1,
+      orderShuffle: this.qShuffle(les.questions[0]), matchShuffle: this.qMatchShuffle(les.questions[0])
+    });
+  }
+  qShuffle(q) { return q && q.t === 'order' ? this.shuffle(q.items.length) : []; }
+  qMatchShuffle(q) { return q && q.t === 'match' ? this.shuffle(q.pairs.length) : []; }
+
+  // ---------- answering ----------
+  finishQ(correct) {
+    correct ? this.sGood() : this.sBad();
+    this.setState(s => ({ phase: 'feedback', lastCorrect: correct, correctCount: s.correctCount + (correct ? 1 : 0) }));
+  }
+  pick(i, correctIdx) { if (this.state.phase !== 'answer') return; this.setState({ selected: i }); this.finishQ(i === correctIdx); }
+  pickTf(v, ans) { if (this.state.phase !== 'answer') return; this.setState({ tfSel: v }); this.finishQ(v === ans); }
+  orderPick(shufIdx) {
+    if (this.state.phase !== 'answer' || this.state.orderPicked.indexOf(shufIdx) >= 0) return;
+    this.sTap();
+    const picked = this.state.orderPicked.concat([shufIdx]);
+    this.setState({ orderPicked: picked });
+    const q = this.curQ();
+    if (picked.length === q.items.length) {
+      const ok = picked.every((p, i) => p === i);
+      setTimeout(() => this.finishQ(ok), 250);
+    }
+  }
+  matchPick(side, origIdx) {
+    if (this.state.phase !== 'answer' || this.state.matchDone[origIdx]) return;
+    const q = this.curQ();
+    // toggle selection on your own column
+    if (side === 'd' && this.state.matchSelD === origIdx) { this.sTap(); this.setState({ matchSelD: -1 }); return; }
+    if (side === 'e' && this.state.matchSelE === origIdx) { this.sTap(); this.setState({ matchSelE: -1 }); return; }
+    const selD = side === 'd' ? origIdx : this.state.matchSelD;
+    const selE = side === 'e' ? origIdx : this.state.matchSelE;
+    // only one side chosen so far — just highlight it
+    if (selD < 0 || selE < 0) {
+      this.sTap();
+      this.setState(side === 'd' ? { matchSelD: origIdx } : { matchSelE: origIdx });
+      return;
+    }
+    // both chosen — evaluate the pair
+    if (selD === selE) {
+      this.sGood();
+      const done = Object.assign({}, this.state.matchDone); done[selD] = true;
+      this.setState({ matchDone: done, matchSelD: -1, matchSelE: -1 });
+      if (Object.keys(done).length === q.pairs.length) {
+        const ok = this.state.matchWrong === 0;
+        setTimeout(() => this.finishQ(ok), 350);
+      }
+    } else {
+      this.sBad();
+      this.setState(s => ({ matchWrong: s.matchWrong + 1, matchFlash: selE, matchFlashD: selD, matchSelD: -1, matchSelE: -1 }));
+      setTimeout(() => this.setState({ matchFlash: -1, matchFlashD: -1 }), 450);
+    }
+  }
+
+  continueQ() {
+    const les = this.curLesson(); const next = this.state.qIdx + 1;
+    this.sTap();
+    if (next < les.questions.length) {
+      const q = les.questions[next];
+      this.setState({
+        qIdx: next, phase: 'answer', selected: -1, tfSel: null, orderPicked: [],
+        matchSelD: -1, matchSelE: -1, matchDone: {}, matchWrong: 0, matchFlash: -1, matchFlashD: -1,
+        orderShuffle: this.qShuffle(q), matchShuffle: this.qMatchShuffle(q)
+      });
+    } else this.completeLesson();
+  }
+
+  completeLesson() {
+    const xpPer = this.props.xpPerQuestion ?? 10;
+    const earned = this.state.correctCount * xpPer;
+    const t = this.today();
+    let streak = this.state.streak;
+    if (this.state.lastDay !== t) {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      streak = this.state.lastDay === y.toISOString().slice(0, 10) ? streak + 1 : 1;
+    }
+    const completed = Object.assign({}, this.state.completed);
+    completed[this.curLesson().id] = true;
+    const seed = [];
+    for (let i = 0; i < 16; i++) seed.push({ x: Math.random() * 100, d: Math.random() * 1.2, r: 2.2 + Math.random() * 1.6, c: i % 3 });
+    const patch = { screen: 'done', xp: this.state.xp + earned, xpEarned: earned, streak, lastDay: t, completed, chatMsgs: [], chatInput: '', confettiSeed: seed };
+    this.setState(patch); this.save(patch); this.sWin();
+  }
+
+  quitLesson() { this.sTap(); this.setState({ screen: 'map' }); }
+
+  // ---------- chat (offline — Sir Otto answers from the lesson facts, no API) ----------
+  sendChat() {
+    const text = (this.state.chatInput || '').trim();
+    if (!text || this.state.chatBusy) return;
+    this.sTap();
+    const msgs = this.state.chatMsgs.concat([{ role: 'user', text }]);
+    this.setState({ chatMsgs: msgs, chatInput: '', chatBusy: true });
+    const les = this.curLesson(); const sec = this.curSec();
+    const lang = this.state.lang || 'en';
+    setTimeout(() => {
+      let reply;
+      try { reply = window.HQ_OTTO.answer(text, les, sec, lang); }
+      catch (e) { reply = this.T(this.UI.chatErr); }
+      this.setState(s => ({ chatMsgs: s.chatMsgs.concat([{ role: 'assistant', text: reply }]), chatBusy: false }));
+    }, 500 + Math.random() * 500);
+  }
+
+  // ---------- current ----------
+  curSec() { return this.data()[this.state.secIdx]; }
+  curLesson() { return this.curSec().lessons[this.state.lesIdx]; }
+  curQ() { return this.curLesson().questions[this.state.qIdx]; }
+
+  // ---------- styles ----------
+  optStyle(stateKey) {
+    const base = 'width:100%;box-sizing:border-box;text-align:left;border-radius:14px;padding:14px 16px;font-size:15.5px;font-weight:800;border:2px solid;';
+    const map = {
+      idle: { background: '#fffdf6', borderColor: '#d9c69c', color: '#3d2f1e' },
+      correct: { background: '#e7f3e0', borderColor: '#5f9e4e', color: '#37631f' },
+      wrong: { background: '#f9e3e0', borderColor: '#c2564a', color: '#8f2f26', animation: 'hq-shake 0.35s ease' },
+      dim: { background: '#f4eddd', borderColor: '#e3d5b4', color: '#a4936f' },
+      sel: { background: '#fdf3d8', borderColor: '#c9a445', color: '#3d2f1e' }
+    };
+    return Object.assign({ width: '100%', boxSizing: 'border-box', textAlign: 'left', borderRadius: 14, padding: '14px 16px', fontSize: 15.5, fontWeight: 800, borderWidth: 2, borderStyle: 'solid', transition: 'all 0.15s ease' }, map[stateKey]);
+  }
+
+  renderVals() {
+    const S = this.state; const lang = S.lang || 'en';
+    const sections = this.data();
+    const sec = sections[Math.min(S.secIdx, Math.max(0, sections.length - 1))];
+    const theme = sec ? sec.theme : { accent: '#8a6d3b', deep: '#5c4726', wash: '#f0e6d0', sky: '#e8dcc0' };
+    const onHome = S.screen === 'home';
+    const bgPage = onHome
+      ? 'linear-gradient(180deg, #f6eeda 0%, #efe2c4 100%)'
+      : 'linear-gradient(180deg, ' + theme.wash + ' 0%, ' + theme.sky + ' 100%)';
+
+    // home cards
+    const sectionCards = sections.map((s2, i) => {
+      const total = s2.lessons.length;
+      const done = s2.lessons.filter(l => S.completed[l.id]).length;
+      return {
+        name: this.T(s2.name), tag: this.T(s2.tag), accent: s2.theme.accent,
+        isStar: s2.icon === 'star', isGlobe: s2.icon === 'globe', isCross: s2.icon === 'cross',
+        isColumn: s2.icon === 'column', isCastle: s2.icon === 'castle', isWave: s2.icon === 'wave',
+        progressText: done + '/' + total,
+        onOpen: () => this.openSection(i),
+        cardStyle: { display: 'flex', alignItems: 'center', gap: 14, width: '100%', boxSizing: 'border-box', padding: '16px', borderRadius: 18, borderWidth: 2, borderStyle: 'solid', borderColor: s2.theme.accent + '55', background: 'linear-gradient(135deg, ' + s2.theme.wash + ', ' + s2.theme.sky + ')', boxShadow: '0 3px 0 ' + s2.theme.accent + '40', transition: 'transform 0.15s ease' },
+        barStyle: { height: '100%', width: (total ? Math.round(done / total * 100) : 0) + '%', background: s2.theme.accent, borderRadius: 999, transition: 'width 0.4s ease' }
+      };
+    });
+
+    // map nodes
+    const mapNodes = (sec ? sec.lessons : []).map((l, i) => {
+      const done = !!S.completed[l.id];
+      const locked = i > 0 && !S.completed[sec.lessons[i - 1].id];
+      return {
+        num: String(i + 1), name: this.T(l.name), range: this.T(l.range),
+        done, locked, showNum: !done && !locked,
+        statusText: done ? this.T(this.UI.done) : locked ? this.T(this.UI.locked) : this.T(this.UI.start),
+        statusColor: done ? '#4a7c39' : locked ? '#a4936f' : theme.accent,
+        onOpen: locked ? () => this.sBad() : () => this.startLesson(i),
+        rowStyle: { display: 'flex', alignItems: 'center', gap: 16, marginLeft: (i % 2 === 0 ? 8 : 64) + 'px', marginTop: i === 0 ? 0 : 26 },
+        circleStyle: { width: 66, height: 66, borderRadius: '50%', border: 'none', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: done ? '#6da457' : locked ? '#d8cdb8' : theme.accent, boxShadow: done ? '0 5px 0 #4a7c39' : locked ? '0 5px 0 #bdb097' : '0 5px 0 ' + theme.deep, cursor: locked ? 'not-allowed' : 'pointer' }
+      };
+    });
+
+    // question
+    const les = (S.screen === 'lesson' || S.screen === 'done') && sec ? sec.lessons[S.lesIdx] : null;
+    const q = les ? les.questions[S.qIdx] : null;
+    const answered = S.phase === 'feedback';
+    const xpPer = this.props.xpPerQuestion ?? 10;
+
+    let qOpts = [], tfTrue = {}, tfFalse = {}, orderSlots = [], orderPool = [], matchDates = [], matchEvents = [];
+    let qText = '', qTypeLabel = '', feedbackFact = '';
+
+    if (q) {
+      qText = this.T(q.q);
+      qTypeLabel = this.T(this.UI.types[q.t]);
+      feedbackFact = this.T(q.fact);
+      if (q.t === 'mc' || q.t === 'fill') {
+        qOpts = q.opts.map((o, i) => {
+          let st = 'idle';
+          if (answered) st = i === q.a ? 'correct' : i === S.selected ? 'wrong' : 'dim';
+          return { label: this.T(o), style: this.optStyle(st), onPick: () => this.pick(i, q.a) };
+        });
+      }
+      if (q.t === 'tf') {
+        const mk = v => {
+          let st = 'idle';
+          if (answered) st = v === q.a ? 'correct' : v === S.tfSel ? 'wrong' : 'dim';
+          const style = Object.assign({}, this.optStyle(st), { textAlign: 'center', flex: 1, fontSize: 17, padding: '20px 16px', fontFamily: "'Cinzel', serif", fontWeight: 900 });
+          return { style, onPick: () => this.pickTf(v, q.a) };
+        };
+        tfTrue = mk(true); tfFalse = mk(false);
+      }
+      if (q.t === 'order') {
+        orderSlots = q.items.map((it, i) => {
+          const pickIdx = S.orderPicked[i];
+          const filled = pickIdx !== undefined;
+          const it2 = filled ? q.items[pickIdx] : null;
+          let bg = '#f7f0df', bc = '#e0d2ae', col = '#a4936f';
+          if (filled) { bg = '#fffdf6'; bc = '#c9a445'; col = '#3d2f1e'; }
+          if (answered && filled) {
+            const ok = pickIdx === i;
+            bg = ok ? '#e7f3e0' : '#f9e3e0'; bc = ok ? '#5f9e4e' : '#c2564a'; col = ok ? '#37631f' : '#8f2f26';
+          }
+          return {
+            num: String(i + 1),
+            label: it2 ? this.T(it2.label) : '—',
+            year: answered ? it.year : (it2 ? '' : ''),
+            style: { display: 'flex', alignItems: 'center', gap: 10, borderRadius: 12, padding: '11px 14px', borderWidth: 2, borderStyle: 'dashed', borderColor: bc, background: bg, color: col, transition: 'all 0.2s ease' }
+          };
+        });
+        orderPool = S.orderShuffle.map(si => {
+          const used = S.orderPicked.indexOf(si) >= 0;
+          return {
+            label: this.T(q.items[si].label),
+            onPick: () => this.orderPick(si),
+            style: { borderRadius: 999, padding: '10px 16px', fontSize: 14, fontWeight: 800, borderWidth: 2, borderStyle: 'solid', borderColor: used ? '#eee4cc' : '#d9c69c', background: used ? '#f4eddd' : '#fffdf6', color: used ? '#cbbf a2'.replace(' ', '') : '#3d2f1e', opacity: used ? 0.45 : 1, cursor: used ? 'default' : 'pointer' }
+          };
+        });
+      }
+      if (q.t === 'match') {
+        matchDates = q.pairs.map((p, i) => {
+          const done = !!S.matchDone[i]; const sel = S.matchSelD === i; const flash = S.matchFlashD === i;
+          let st = done ? 'correct' : flash ? 'wrong' : sel ? 'sel' : 'idle';
+          const style = Object.assign({}, this.optStyle(st), { textAlign: 'center', fontFamily: "'Cinzel', serif", fontWeight: 900, padding: '13px 8px', opacity: done ? 0.55 : 1 });
+          return { label: p.d, style, onPick: () => this.matchPick('d', i) };
+        });
+        matchEvents = S.matchShuffle.map(i => {
+          const p = q.pairs[i];
+          const done = !!S.matchDone[i]; const flash = S.matchFlash === i; const sel = S.matchSelE === i;
+          let st = done ? 'correct' : flash ? 'wrong' : sel ? 'sel' : 'idle';
+          const style = Object.assign({}, this.optStyle(st), { opacity: done ? 0.55 : 1 });
+          return { label: this.T(p.e), style, onPick: () => this.matchPick('e', i) };
+        });
+      }
+    }
+
+    let feedbackExtra = '';
+    if (answered && q && q.t === 'order' && !S.lastCorrect) {
+      feedbackExtra = this.T(this.UI.orderWas) + q.items.map(it => this.T(it.label)).join(' → ') + '. ';
+    }
+
+    const fbGood = S.lastCorrect;
+    const confetti = (S.confettiSeed || []).map((c, i) => ({
+      style: { position: 'absolute', top: 0, left: c.x + '%', width: 9, height: 13, borderRadius: 3, background: c.c === 0 ? theme.accent : c.c === 1 ? '#e8a820' : '#6da457', animation: 'hq-fall ' + (r => r)(c.r) + 's linear ' + c.d + 's infinite' }
+    }));
+
+    // chat messages
+    const chatMsgs = S.chatMsgs.map(m => ({
+      text: m.text,
+      style: m.role === 'user'
+        ? { alignSelf: 'flex-end', maxWidth: '85%', background: theme.accent, color: '#fff', borderRadius: 14, borderBottomRightRadius: 4, padding: '10px 14px', fontWeight: 700, fontSize: 14.5, lineHeight: 1.45 }
+        : { alignSelf: 'flex-start', maxWidth: '85%', background: '#f2e8d2', color: '#3d2f1e', borderRadius: 14, borderBottomLeftRadius: 4, padding: '10px 14px', fontWeight: 700, fontSize: 14.5, lineHeight: 1.45, whiteSpace: 'pre-wrap' }
+    }));
+
+    const total = les ? les.questions.length : 1;
+
+    return {
+      appTitle: lang === 'es' ? 'Misión Historia' : 'History Quest',
+      bgPage, accent: theme.accent,
+      xp: S.xp, streak: S.streak,
+      soundLabel: S.soundOn ? '♪' : '♪̸',
+      musicLabel: S.musicOn ? '♫' : '♫̸',
+      musicBtnBg: S.musicOn ? '#4a3826' : '#fff8ea',
+      musicBtnColor: S.musicOn ? '#f4ede0' : '#7a6a4d',
+      langLabel: lang === 'es' ? 'ES' : 'EN',
+      toggleSound: () => { const v = !S.soundOn; this.setState({ soundOn: v }); this.save({ soundOn: v }); },
+      toggleMusic: () => {
+        const v = !S.musicOn;
+        this.setState({ musicOn: v }, () => { v ? this.startChant() : this.stopChant(); });
+        this.save({ musicOn: v });
+      },
+      toggleLang: () => { const v = lang === 'en' ? 'es' : 'en'; this.setState({ lang: v }); this.save({ lang: v }); },
+
+      isHome: onHome, isMap: S.screen === 'map', isLesson: S.screen === 'lesson', isDone: S.screen === 'done',
+      mascotGreeting: this.T(this.UI.greeting),
+      sectionCards,
+
+      goHome: () => { this.sTap(); this.setState({ screen: 'home' }); },
+      uiBack: this.T(this.UI.back),
+      mapTitle: sec ? this.T(sec.name) : '',
+      mapPanelStyle: { background: 'rgba(255,253,246,0.55)', border: '2px solid ' + theme.accent + '40', borderRadius: 22, padding: '26px 20px' },
+      mapNodes,
+      sectionDone: S.screen === 'map' && !!sec && sec.lessons.length > 0 && sec.lessons.every(l => !!S.completed[l.id]),
+      replaySection: () => {
+        this.sTap();
+        const completed = Object.assign({}, this.state.completed);
+        (sec ? sec.lessons : []).forEach(l => { delete completed[l.id]; });
+        this.setState({ completed });
+        this.save({ completed });
+      },
+      uiReplay: this.T(this.UI.replay),
+      replayButtonStyle: { width: '100%', boxSizing: 'border-box', border: 'none', borderRadius: 16, padding: '15px', fontSize: 15, fontWeight: 900, letterSpacing: 1, color: '#fff', background: theme.accent, boxShadow: '0 5px 0 ' + theme.deep, marginTop: 4 },
+
+      quitLesson: () => this.quitLesson(),
+      progStyle: { height: '100%', width: (q ? Math.round(((S.qIdx + (answered ? 1 : 0)) / total) * 100) : 0) + '%', background: theme.accent, borderRadius: 999, transition: 'width 0.35s ease' },
+      qCounter: q ? (S.qIdx + 1) + '/' + total : '',
+      qTypeLabel, qText,
+      qIsChoice: !!q && (q.t === 'mc' || q.t === 'fill'),
+      qIsTf: !!q && q.t === 'tf',
+      qIsOrder: !!q && q.t === 'order',
+      qIsMatch: !!q && q.t === 'match',
+      qOpts, tfTrue, tfFalse,
+      uiTrue: this.T(this.UI.true_), uiFalse: this.T(this.UI.false_),
+      orderSlots, orderPool,
+      orderCanUndo: !answered && S.orderPicked.length > 0 && q && S.orderPicked.length < q.items.length,
+      orderUndo: () => { this.sTap(); this.setState(s => ({ orderPicked: s.orderPicked.slice(0, -1) })); },
+      matchDates, matchEvents,
+
+      showFeedback: answered,
+      feedbackStyle: { position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, padding: '16px 16px 22px', boxSizing: 'border-box', background: fbGood ? '#dff0d5' : '#f9e0dc', borderTop: '3px solid ' + (fbGood ? '#5f9e4e' : '#c2564a'), color: fbGood ? '#2f5c1a' : '#87281f', animation: 'hq-rise 0.25s ease' },
+      feedbackTitle: fbGood ? this.T(this.UI.correct) : this.T(this.UI.notQuite),
+      feedbackXp: fbGood ? '+' + xpPer + ' XP' : '',
+      feedbackFact: feedbackExtra + feedbackFact,
+      continueStyle: { width: '100%', boxSizing: 'border-box', border: 'none', borderRadius: 14, padding: '14px', fontSize: 16, fontWeight: 900, letterSpacing: 1, color: '#fff', background: fbGood ? '#5f9e4e' : '#c2564a', boxShadow: '0 4px 0 ' + (fbGood ? '#41722f' : '#943c32') },
+      continueQ: () => this.continueQ(),
+
+      confetti,
+      doneTitle: this.T(this.UI.doneTitle), doneSub: this.T(this.UI.doneSub),
+      xpEarned: S.xpEarned,
+      doneScore: les ? S.correctCount + '/' + les.questions.length : '',
+      uiCorrect: this.T(this.UI.correctLbl), uiStreakLabel: this.T(this.UI.streakLbl),
+      backToMap: () => { this.sTap(); this.setState({ screen: 'map' }); },
+      uiBackToMap: this.T(this.UI.backToMap),
+      bigButtonStyle: { width: '100%', boxSizing: 'border-box', border: 'none', borderRadius: 16, padding: '16px', fontSize: 16, fontWeight: 900, letterSpacing: 1, color: '#fff', background: theme.accent, boxShadow: '0 5px 0 ' + theme.deep },
+
+      askTitle: (this.props.mascotName ?? 'Sir Otto') && (lang === 'es' ? 'Pregúntale a ' + (this.props.mascotName ?? 'Sir Otto') : 'Ask ' + (this.props.mascotName ?? 'Sir Otto')),
+      askHint: this.T(this.UI.askHint),
+      askPlaceholder: this.T(this.UI.askPh),
+      chatMsgs, chatBusy: S.chatBusy,
+      chatInput: S.chatInput,
+      onChatInput: e => this.setState({ chatInput: e.target.value }),
+      onChatKey: e => { if (e.key === 'Enter') this.sendChat(); },
+      sendChat: () => this.sendChat(),
+      uiSend: this.T(this.UI.send), uiThinking: this.T(this.UI.thinking),
+      uiContinue: this.T(this.UI.continue_), uiUndo: this.T(this.UI.undo)
+    };
+  }
+}
+
+</script>
+</body>
+</html>
