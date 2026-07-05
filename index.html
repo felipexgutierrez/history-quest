@@ -66,8 +66,8 @@
       <svg width="12" height="14" viewBox="0 0 16 20"><path d="M8 0 C9 5 13 6 13 12 A5 5 0 0 1 3 12 C3 9 5 7.5 5.5 5 C6.5 7 8 7.5 8 0 Z" fill="#e07030"></path></svg>
       {{ streak }}
     </div>
-    <button onClick="{{ toggleSound }}" title="Sound effects" style="background: #fff8ea; border: 2px solid #e3cfa5; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; color: #7a6a4d;">{{ soundLabel }}</button>
-    <button onClick="{{ toggleMusic }}" title="Chant music" style="background: {{ musicBtnBg }}; border: 2px solid #e3cfa5; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; color: {{ musicBtnColor }};">{{ musicLabel }}</button>
+    <button onClick="{{ toggleSound }}" title="Sound effects" style="background: {{ soundBtnBg }}; border: 2px solid #e3cfa5; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; color: {{ soundBtnColor }}; text-decoration: {{ soundBtnDeco }};">{{ soundLabel }}</button>
+    <button onClick="{{ toggleMusic }}" title="Chant music" style="background: {{ musicBtnBg }}; border: 2px solid #e3cfa5; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; color: {{ musicBtnColor }}; text-decoration: {{ musicBtnDeco }};">{{ musicLabel }}</button>
     <button onClick="{{ toggleLang }}" style="background: #4a3826; border: 2px solid #4a3826; border-radius: 999px; padding: 4px 12px; font-weight: 900; font-size: 13px; color: #f4ede0;">{{ langLabel }}</button>
   </div>
 
@@ -356,6 +356,7 @@ class Component extends DCLogic {
     const o = ac.createOscillator(); const g = ac.createGain();
     o.type = 'sine'; o.frequency.value = freq;
     const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 1.003; // slight detune = choir shimmer
+    (this.chantNodes = this.chantNodes || []).push(o, o2); // track so stopChant can kill scheduled notes
     const a = Math.min(0.5, dur * 0.3), r = Math.min(0.9, dur * 0.4);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(vol, t + a);
@@ -389,6 +390,9 @@ class Component extends DCLogic {
         const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
         this.chantGain.connect(lp); lp.connect(ac.destination);
       }
+      // un-mute in case a previous stopChant faded us out
+      this.chantGain.gain.cancelScheduledValues(ac.currentTime);
+      this.chantGain.gain.setValueAtTime(1, ac.currentTime);
       const loop = () => {
         if (!this.state.musicOn) { this.chantTimer = null; return; }
         if (this.ac.state !== 'running') { this.chantTimer = setTimeout(loop, 1000); return; }
@@ -398,7 +402,21 @@ class Component extends DCLogic {
       loop();
     } catch (e) {}
   }
-  stopChant() { if (this.chantTimer) { clearTimeout(this.chantTimer); this.chantTimer = null; } }
+  stopChant() {
+    if (this.chantTimer) { clearTimeout(this.chantTimer); this.chantTimer = null; }
+    // clearing the timer only stops FUTURE phrases — a whole phrase (~28s) is
+    // already scheduled on the AudioContext, so silence it now too
+    if (this.chantGain && this.ac) {
+      try {
+        const t = this.ac.currentTime;
+        this.chantGain.gain.cancelScheduledValues(t);
+        this.chantGain.gain.setValueAtTime(this.chantGain.gain.value || 1, t);
+        this.chantGain.gain.linearRampToValueAtTime(0.0001, t + 0.15); // quick fade, no click-pop
+      } catch (e) {}
+    }
+    (this.chantNodes || []).forEach(n => { try { n.stop(this.ac.currentTime + 0.2); } catch (e) {} });
+    this.chantNodes = [];
+  }
   sTap() { this.tone(520, 0.08, 0, 'triangle', 0.1); }
   sGood() { this.tone(660, 0.12); this.tone(880, 0.2, 0.1); }
   sBad() { this.tone(220, 0.25, 0, 'square', 0.08); this.tone(180, 0.3, 0.12, 'square', 0.08); }
@@ -702,10 +720,14 @@ class Component extends DCLogic {
       appTitle: lang === 'es' ? 'Misión Historia' : 'History Quest',
       bgPage, accent: theme.accent,
       xp: S.xp, streak: S.streak,
-      soundLabel: S.soundOn ? '♪' : '♪̸',
-      musicLabel: S.musicOn ? '♫' : '♫̸',
+      soundLabel: '♪',
+      soundBtnBg: S.soundOn ? '#4a3826' : '#fff8ea',
+      soundBtnColor: S.soundOn ? '#f4ede0' : '#7a6a4d',
+      soundBtnDeco: S.soundOn ? 'none' : 'line-through',
+      musicLabel: '♫',
       musicBtnBg: S.musicOn ? '#4a3826' : '#fff8ea',
       musicBtnColor: S.musicOn ? '#f4ede0' : '#7a6a4d',
+      musicBtnDeco: S.musicOn ? 'none' : 'line-through',
       langLabel: lang === 'es' ? 'ES' : 'EN',
       toggleSound: () => { const v = !S.soundOn; this.setState({ soundOn: v }); this.save({ soundOn: v }); },
       toggleMusic: () => {

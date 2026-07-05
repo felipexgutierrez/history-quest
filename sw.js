@@ -1,6 +1,6 @@
 // Simple offline cache so the game keeps working without internet after the
 // first visit. Bump the version when app files change.
-var CACHE = 'hq-v1';
+var CACHE = 'hq-v2';
 var ASSETS = [
   './',
   './index.html',
