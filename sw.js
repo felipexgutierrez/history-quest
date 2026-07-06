@@ -1,12 +1,13 @@
 // Simple offline cache so the game keeps working without internet after the
 // first visit. Bump the version when app files change.
-var CACHE = 'hq-v2';
+var CACHE = 'hq-v3';
 var ASSETS = [
   './',
   './index.html',
   './support.js',
   './lessons.js',
   './otto.js',
+  './cloud.js',
   './manifest.webmanifest',
   './icon-180.png',
   './icon-192.png',

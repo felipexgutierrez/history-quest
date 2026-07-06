@@ -19,6 +19,7 @@
   }
 </script>
 <script src="./otto.js"></script>
+<script src="./cloud.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -66,6 +67,7 @@
       <svg width="12" height="14" viewBox="0 0 16 20"><path d="M8 0 C9 5 13 6 13 12 A5 5 0 0 1 3 12 C3 9 5 7.5 5.5 5 C6.5 7 8 7.5 8 0 Z" fill="#e07030"></path></svg>
       {{ streak }}
     </div>
+    <button onClick="{{ openAccount }}" title="Account" style="{{ accBtnStyle }}">{{ accBtnLabel }}</button>
     <button onClick="{{ toggleSound }}" title="Sound effects" style="background: {{ soundBtnBg }}; border: 2px solid #e3cfa5; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; color: {{ soundBtnColor }}; text-decoration: {{ soundBtnDeco }};">{{ soundLabel }}</button>
     <button onClick="{{ toggleMusic }}" title="Chant music" style="background: {{ musicBtnBg }}; border: 2px solid #e3cfa5; border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; color: {{ musicBtnColor }}; text-decoration: {{ musicBtnDeco }};">{{ musicLabel }}</button>
     <button onClick="{{ toggleLang }}" style="background: #4a3826; border: 2px solid #4a3826; border-radius: 999px; padding: 4px 12px; font-weight: 900; font-size: 13px; color: #f4ede0;">{{ langLabel }}</button>
@@ -114,6 +116,36 @@
           <div style="font-weight: 900; font-size: 13px; color: #6b5a40; flex-shrink: 0;">{{ sec.progressText }}</div>
         </button>
       </sc-for>
+    </div>
+  </sc-if>
+
+  <!-- ===== ACCOUNT ===== -->
+  <sc-if value="{{ isAccount }}" hint-placeholder-val="{{ false }}">
+    <div style="width: 100%; max-width: 440px; box-sizing: border-box; padding: 10px 16px 40px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <button onClick="{{ goHome }}" style="background: #fffdf6; border: 2px solid #e3cfa5; border-radius: 12px; padding: 7px 13px; font-weight: 900; font-size: 14px; color: #6b5a40;">&#8592; {{ uiBack }}</button>
+        <div style="font-family: 'Cinzel', serif; font-weight: 900; font-size: 19px; color: #3d2f1e;">{{ accTitle }}</div>
+      </div>
+      <sc-if value="{{ accSignedIn }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #fffdf6; border: 2px solid #e3cfa5; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-weight: 800; font-size: 15.5px; color: #3d2f1e;">{{ accSignedInText }}</div>
+          <div style="font-size: 13.5px; font-weight: 700; color: #7a6a4d;">{{ accSyncNote }}</div>
+          <button onClick="{{ accSignOut }}" style="border: none; border-radius: 14px; padding: 13px; font-weight: 900; font-size: 15px; letter-spacing: 1px; color: #fff; background: #a33434; box-shadow: 0 4px 0 #7c2626;">{{ uiSignOut }}</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ accSignedOut }}" hint-placeholder-val="{{ true }}">
+        <div style="background: #fffdf6; border: 2px solid #e3cfa5; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 13.5px; font-weight: 700; color: #7a6a4d;">{{ accIntro }}</div>
+          <input value="{{ accUserInput }}" onChange="{{ onAccUser }}" placeholder="{{ uiUsername }}" autocapitalize="none" autocorrect="off" style="border: 2px solid #d9c69c; border-radius: 12px; padding: 11px 12px; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700; color: #3d2f1e; background: #fff; outline: none;" />
+          <input value="{{ accPassInput }}" onChange="{{ onAccPass }}" onKeyDown="{{ onAccKey }}" type="password" placeholder="{{ uiPassword }}" style="border: 2px solid #d9c69c; border-radius: 12px; padding: 11px 12px; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700; color: #3d2f1e; background: #fff; outline: none;" />
+          <sc-if value="{{ accHasErr }}" hint-placeholder-val="{{ false }}">
+            <div style="color: #8f2f26; font-weight: 800; font-size: 13.5px;">{{ accErr }}</div>
+          </sc-if>
+          <button onClick="{{ accSignIn }}" style="border: none; border-radius: 14px; padding: 13px; font-weight: 900; font-size: 15px; letter-spacing: 1px; color: #fff; background: {{ accent }}; box-shadow: 0 4px 0 #5c4726;">{{ uiSignIn }}</button>
+          <button onClick="{{ accSignUp }}" style="background: #fff8ea; border: 2px solid #d9c69c; border-radius: 14px; padding: 12px; font-weight: 900; font-size: 14px; letter-spacing: 1px; color: #6b5a40;">{{ uiCreateAccount }}</button>
+          <div style="font-size: 12.5px; font-weight: 700; color: #a4936f; line-height: 1.5;">{{ accGuestNote }}</div>
+        </div>
+      </sc-if>
     </div>
   </sc-if>
 
@@ -301,7 +333,8 @@ class Component extends DCLogic {
     orderPicked: [], orderShuffle: [], matchShuffle: [], matchSelD: -1, matchSelE: -1, matchDone: {}, matchWrong: 0, matchFlash: -1, matchFlashD: -1,
     lastCorrect: false, correctCount: 0, xpEarned: 0,
     xp: 0, streak: 0, lastDay: '', completed: {}, soundOn: true, musicOn: false,
-    chatMsgs: [], chatInput: '', chatBusy: false, confettiSeed: []
+    chatMsgs: [], chatInput: '', chatBusy: false, confettiSeed: [],
+    accUser: null, accUserInput: '', accPassInput: '', accErr: '', accBusy: false
   };
 
   componentDidMount() {
@@ -316,17 +349,48 @@ class Component extends DCLogic {
     // browsers block audio until a user gesture — resume/start chant on the first tap
     this._gesture = () => { if (this.state.musicOn) this.startChant(); };
     document.addEventListener('pointerdown', this._gesture);
+    // cloud accounts (dormant unless cloud.js has a Firebase config)
+    if (window.HQ_CLOUD && HQ_CLOUD.available()) {
+      HQ_CLOUD.init();
+      HQ_CLOUD.onAuth(u => {
+        this.setState({ accUser: u ? u.username : null, accBusy: false });
+        if (!u) return;
+        HQ_CLOUD.loadSave().then(cloud => {
+          const merged = this.mergeSave(this.progressSnapshot(), cloud);
+          this.setState(merged);
+          this.save(merged); // writes localStorage + pushes merged result to the cloud
+        }).catch(() => {});
+      });
+    }
+  }
+
+  progressSnapshot() {
+    const st = this.state;
+    return { xp: st.xp, streak: st.streak, lastDay: st.lastDay, completed: st.completed, soundOn: st.soundOn, musicOn: st.musicOn, lang: st.lang };
+  }
+
+  // combine local (guest) progress with the cloud save: nobody ever loses XP or
+  // completed lessons; device preferences (sound/music/language) stay local
+  mergeSave(local, cloud) {
+    if (!cloud) return local;
+    return {
+      xp: Math.max(local.xp || 0, cloud.xp || 0),
+      streak: Math.max(local.streak || 0, cloud.streak || 0),
+      lastDay: (local.lastDay || '') > (cloud.lastDay || '') ? (local.lastDay || '') : (cloud.lastDay || ''),
+      completed: Object.assign({}, cloud.completed || {}, local.completed || {}),
+      soundOn: local.soundOn, musicOn: local.musicOn, lang: local.lang
+    };
   }
   componentWillUnmount() { this.stopChant(); if (this._gesture) document.removeEventListener('pointerdown', this._gesture); }
 
   save(extra) {
     const st = Object.assign({}, this.state, extra || {});
-    try {
-      localStorage.setItem('hq_save', JSON.stringify({
-        xp: st.xp, streak: st.streak, lastDay: st.lastDay,
-        completed: st.completed, soundOn: st.soundOn, musicOn: st.musicOn, lang: st.lang
-      }));
-    } catch (e) {}
+    const payload = {
+      xp: st.xp, streak: st.streak, lastDay: st.lastDay,
+      completed: st.completed, soundOn: st.soundOn, musicOn: st.musicOn, lang: st.lang
+    };
+    try { localStorage.setItem('hq_save', JSON.stringify(payload)); } catch (e) {}
+    if (window.HQ_CLOUD && HQ_CLOUD.user()) HQ_CLOUD.saveSave(payload); // debounced cloud write
   }
 
   // ---------- audio ----------
@@ -451,8 +515,47 @@ class Component extends DCLogic {
     types: { mc: { en: 'Choose one', es: 'Elige una' }, tf: { en: 'True or false?', es: '¿Verdadero o falso?' }, fill: { en: 'Fill the blank', es: 'Completa la frase' }, order: { en: 'Tap in order', es: 'Toca en orden' }, match: { en: 'Match the pairs', es: 'Une las parejas' } },
     orderWas: { en: 'The right order was: ', es: 'El orden correcto era: ' },
     chatErr: { en: 'My scroll got lost! Please try asking again.', es: '¡Se me perdió el pergamino! Intenta preguntar de nuevo.' },
-    replay: { en: 'PLAY THIS QUEST AGAIN', es: 'JUGAR ESTA MISIÓN DE NUEVO' }
+    replay: { en: 'PLAY THIS QUEST AGAIN', es: 'JUGAR ESTA MISIÓN DE NUEVO' },
+    account: { en: 'Account', es: 'Cuenta' },
+    accIntro: { en: 'Create a free account to keep your progress safe and play on any device.', es: 'Crea una cuenta gratis para guardar tu progreso y jugar en cualquier dispositivo.' },
+    username: { en: 'Username', es: 'Nombre de usuario' },
+    password: { en: 'Password', es: 'Contraseña' },
+    signIn: { en: 'SIGN IN', es: 'ENTRAR' },
+    createAccount: { en: 'CREATE ACCOUNT', es: 'CREAR CUENTA' },
+    signOut: { en: 'SIGN OUT', es: 'CERRAR SESIÓN' },
+    working: { en: 'One moment…', es: 'Un momento…' },
+    signedInAs: { en: 'Signed in as ', es: 'Sesión iniciada como ' },
+    syncNote: { en: 'Your progress saves to the cloud automatically and follows you to any device.', es: 'Tu progreso se guarda automáticamente en la nube y te sigue a cualquier dispositivo.' },
+    guestNote: { en: 'No account? Keep playing as a guest — your progress stays on this device and joins your account when you sign in later.', es: '¿Sin cuenta? Sigue jugando como invitado: tu progreso queda en este dispositivo y se unirá a tu cuenta cuando inicies sesión.' },
+    errBadUser: { en: 'Usernames need 3–20 letters or numbers (no spaces).', es: 'El nombre necesita 3 a 20 letras o números (sin espacios).' },
+    errTaken: { en: 'That username is already taken.', es: 'Ese nombre de usuario ya está ocupado.' },
+    errWrong: { en: 'Wrong username or password.', es: 'Nombre de usuario o contraseña incorrectos.' },
+    errWeak: { en: 'Password needs at least 6 characters.', es: 'La contraseña necesita al menos 6 caracteres.' },
+    errNet: { en: 'No connection — try again later.', es: 'Sin conexión: inténtalo más tarde.' },
+    errGeneric: { en: 'Something went wrong — try again.', es: 'Algo salió mal: inténtalo de nuevo.' }
   };
+
+  // ---------- account ----------
+  accErrMsg(e) {
+    const code = (e && e.code) || '';
+    if (code === 'hq/bad-username') return this.T(this.UI.errBadUser);
+    if (code === 'auth/email-already-in-use') return this.T(this.UI.errTaken);
+    if (code === 'auth/weak-password') return this.T(this.UI.errWeak);
+    if (code === 'auth/network-request-failed' || code === 'hq/disabled') return this.T(this.UI.errNet);
+    if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') return this.T(this.UI.errWrong);
+    return this.T(this.UI.errGeneric);
+  }
+  accSubmit(mode) {
+    if (this.state.accBusy) return;
+    this.sTap();
+    const user = this.state.accUserInput, pass = this.state.accPassInput;
+    if (!window.HQ_CLOUD || !HQ_CLOUD.cleanUsername(user)) { this.setState({ accErr: this.T(this.UI.errBadUser) }); return; }
+    if ((pass || '').length < 6) { this.setState({ accErr: this.T(this.UI.errWeak) }); return; }
+    this.setState({ accBusy: true, accErr: '' });
+    const p = mode === 'up' ? HQ_CLOUD.signUp(user, pass) : HQ_CLOUD.signIn(user, pass);
+    p.then(() => this.setState({ accBusy: false, accErr: '', accPassInput: '', screen: 'home' }))
+     .catch(e => this.setState({ accBusy: false, accErr: this.accErrMsg(e) }));
+  }
 
   // ---------- navigation ----------
   openSection(i) { this.sTap(); this.setState({ screen: 'map', secIdx: i }); }
@@ -729,6 +832,35 @@ class Component extends DCLogic {
       musicBtnColor: S.musicOn ? '#f4ede0' : '#7a6a4d',
       musicBtnDeco: S.musicOn ? 'none' : 'line-through',
       langLabel: lang === 'es' ? 'ES' : 'EN',
+
+      // account
+      accBtnStyle: Object.assign(
+        { border: '2px solid #e3cfa5', borderRadius: 999, padding: '4px 10px', fontWeight: 900, fontSize: 13 },
+        S.accUser ? { background: '#4a3826', color: '#f4ede0' } : { background: '#fff8ea', color: '#7a6a4d' },
+        (window.HQ_CLOUD && HQ_CLOUD.available()) ? {} : { display: 'none' }
+      ),
+      accBtnLabel: S.accUser ? S.accUser.charAt(0).toUpperCase() : '👤',
+      openAccount: () => { this.sTap(); this.setState({ screen: 'account', accErr: '' }); },
+      isAccount: S.screen === 'account',
+      accTitle: this.T(this.UI.account),
+      accSignedIn: !!S.accUser,
+      accSignedOut: !S.accUser,
+      accSignedInText: this.T(this.UI.signedInAs) + (S.accUser || ''),
+      accSyncNote: this.T(this.UI.syncNote),
+      accIntro: this.T(this.UI.accIntro),
+      accGuestNote: this.T(this.UI.guestNote),
+      uiUsername: this.T(this.UI.username), uiPassword: this.T(this.UI.password),
+      uiSignIn: S.accBusy ? this.T(this.UI.working) : this.T(this.UI.signIn),
+      uiCreateAccount: S.accBusy ? this.T(this.UI.working) : this.T(this.UI.createAccount),
+      uiSignOut: this.T(this.UI.signOut),
+      accUserInput: S.accUserInput, accPassInput: S.accPassInput,
+      onAccUser: e => this.setState({ accUserInput: e.target.value }),
+      onAccPass: e => this.setState({ accPassInput: e.target.value }),
+      onAccKey: e => { if (e.key === 'Enter') this.accSubmit('in'); },
+      accHasErr: !!S.accErr, accErr: S.accErr,
+      accSignIn: () => this.accSubmit('in'),
+      accSignUp: () => this.accSubmit('up'),
+      accSignOut: () => { this.sTap(); if (window.HQ_CLOUD) HQ_CLOUD.signOut().catch(() => {}); },
       toggleSound: () => { const v = !S.soundOn; this.setState({ soundOn: v }); this.save({ soundOn: v }); },
       toggleMusic: () => {
         const v = !S.musicOn;
